@@ -1,4 +1,3 @@
-
 export const STATUTS = {
   EN_ATTENTE: { libelle: 'En attente', classe: 'att', onglet: 'En attente' },
   CONFIRMEE: { libelle: 'Confirmée', classe: 'conf', onglet: 'Confirmées' },
@@ -24,7 +23,9 @@ export const dateHeure = (iso) => (iso ? new Date(iso).toLocaleString('fr-FR', {
 
 
 export const titreServices = (services = []) =>
-  services.length ? `${services[0].nom}${services.length > 1 ? ` + ${services.length - 1}` : ''}` : 'Réservation'
+  services.length
+    ? `${services[0].nom}${services[0].quantite > 1 ? ` (x${services[0].quantite})` : ''}${services.length > 1 ? ` + ${services.length - 1}` : ''}`
+    : 'Réservation'
 
 
 export function resteAFaire(r) {

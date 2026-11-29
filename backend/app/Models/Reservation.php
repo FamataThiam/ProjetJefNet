@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use App\Models\Concerns\DiffuseEnDirect;
 
 class Reservation extends Model
@@ -85,7 +86,7 @@ class Reservation extends Model
         
         public function calculerPrixTotal(): float
         {
-            return (float) $this->details()->sum('prix_service');
+            return (float) $this->details()->sum(DB::raw('prix_service * quantite'));
         }
 
         public function rapport(): HasOne

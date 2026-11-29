@@ -118,7 +118,7 @@ class StatistiquesPlateformeRepository implements StatistiquesPlateformeReposito
             ->whereNotIn('s.value', ['REFUSEE', 'ANNULEE'])
             ->groupBy('dom.libelle')
             ->selectRaw("dom.libelle AS domaine, COUNT(DISTINCT r.id) AS reservations,
-                         COALESCE(SUM(d.prix_service) FILTER (WHERE s.value = 'TERMINEE'), 0) AS montant")
+                         COALESCE(SUM(d.prix_service * d.quantite) FILTER (WHERE s.value = 'TERMINEE'), 0) AS montant")
             ->orderByDesc('reservations')
             ->limit($limite)
             ->get();

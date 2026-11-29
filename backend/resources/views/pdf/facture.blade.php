@@ -144,9 +144,9 @@
             <tr>
                 <td><strong>{{ $ligne->service->nom }}</strong></td>
                 <td>{{ $ligne->service->unite_tarif }}</td>
-                <td class="num">1</td>
+                <td class="num">{{ $ligne->quantite ?? 1 }}</td>
                 <td class="num">{{ $fcfa($ligne->prix_service) }}</td>
-                <td class="num">{{ $fcfa($ligne->prix_service) }}</td>
+                <td class="num">{{ $fcfa($ligne->montant()) }}</td>
             </tr>
         @endforeach
     </table>

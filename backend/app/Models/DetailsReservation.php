@@ -13,11 +13,17 @@ class DetailsReservation extends Model
     use HasFactory;
     protected $table = 'details_reservation';
 
-    protected $fillable = ['reservation_id', 'service_id', 'prix_service'];
+    protected $fillable = ['reservation_id', 'service_id', 'prix_service', 'quantite'];
 
     protected function casts(): array
     {
-        return ['prix_service' => 'decimal:2'];
+        return ['prix_service' => 'decimal:2', 'quantite' => 'integer'];
+    }
+
+   
+    public function montant(): float
+    {
+        return (float) $this->prix_service * (int) ($this->quantite ?? 1);
     }
 
     public function reservation(): BelongsTo

@@ -109,7 +109,7 @@ class StatistiquesPrestataireRepository implements StatistiquesPrestataireReposi
             ->where('r.profil_professionnel_id', $profilId)
             ->where('s.value', 'TERMINEE')
             ->groupBy('sv.nom')
-            ->selectRaw('sv.nom AS service, SUM(d.prix_service) AS montant, COUNT(*) AS nombre')
+            ->selectRaw('sv.nom AS service, SUM(d.prix_service * d.quantite) AS montant, SUM(d.quantite) AS nombre')
             ->orderByDesc('montant')
             ->get();
     }

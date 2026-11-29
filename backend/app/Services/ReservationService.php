@@ -55,25 +55,29 @@ class ReservationService
             throw ReservationException::creneauIndisponible();
         }
 
-        $reservation = DB::transaction(function () use ($client, $profil, $services, $donnees) {
+        // quantité de chaque service (1 si non précisée), ex. : coiffer deux enfants
+        $quantite = fn ($s) => (int) ($donnees['quantites'][$s->id] ?? 1);
+
+        $reservation = DB::transaction(function () use ($client, $profil, $services, $donnees, $quantite) {
             $reservation = $this->reservations->creerAvecDetails([
                 'membre_id'               => $client->id,
                 'profil_professionnel_id' => $profil->id,
                 'date_prevue'             => $donnees['date_prevue'],
                 'heure_prevue'            => $donnees['heure_prevue'],
                 'adresse_intervention'    => $donnees['adresse_intervention'],
-                'prix_final'              => $services->sum('prix'),
+                'prix_final'              => $services->sum(fn ($s) => $s->prix * $quantite($s)),
                 'statut_id'               => CodeListe::id('StatutReservation', 'EN_ATTENTE'),
             ], $services->map(fn ($s) => [
                 'service_id'   => $s->id,
                 'prix_service' => $s->prix,
+                'quantite'     => $quantite($s),
             ])->all());
 
             $this->notifications->notifier(
                 $profil->membre_id,
                 'RESERVATION',
                 'Nouvelle réservation',
-                "{$this->nomCourt($client)} souhaite réserver « {$services->pluck('nom')->join(', ')} » "
+                "{$this->nomCourt($client)} souhaite réserver « {$services->map(fn ($s) => $s->nom . ($quantite($s) > 1 ? ' (x' . $quantite($s) . ')' : ''))->join(', ')} » "
                     . "le {$this->dateFr($donnees['date_prevue'])} à {$donnees['heure_prevue']}.",
                 "/reservations/{$reservation->uuid}",
             );

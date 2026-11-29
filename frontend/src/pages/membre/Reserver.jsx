@@ -22,6 +22,7 @@ export default function Reserver() {
 
   const m = user?.membre
   const [choix, setChoix] = useState(() => new Set(params.get('service') ? [Number(params.get('service'))] : []))
+  const [quantites, setQuantites] = useState({})   // { idService: quantité } ; 1 par défaut
   const [jour, setJour] = useState(null)
   const [heure, setHeure] = useState(null)
   const [adresse, setAdresse] = useState(() => [m?.localite, m?.ville].filter(Boolean).join(', '))
@@ -60,17 +61,19 @@ export default function Reserver() {
 
   const services = p.services ?? []
   const choisis = services.filter((s) => choix.has(s.id))
-  const total = choisis.reduce((t, s) => t + s.prix, 0)
+  const qte = (sid) => quantites[sid] ?? 1
+  const total = choisis.reduce((t, s) => t + s.prix * qte(s.id), 0)
   const heuresDuJour = jours.find(([j]) => j === jour)?.[1] ?? []
   const sansDispos = jours.length === 0
   const erreurs = erreursChamps(reserver.error)
   const pret = choisis.length > 0 && jour && heure && adresse.trim().length > 3
 
   const basculer = (sid) => setChoix((c) => { const n = new Set(c); n.has(sid) ? n.delete(sid) : n.add(sid); return n })
+  const changerQte = (sid, delta) => setQuantites((q) => ({ ...q, [sid]: Math.min(10, Math.max(1, (q[sid] ?? 1) + delta)) }))
   const choisirJour = (j) => { setJour(j); setHeure(null) }
 
   const envoyer = () => reserver.mutate(
-    { prestataire_uuid: p.id, services: [...choix], date_prevue: jour, heure_prevue: heure, adresse_intervention: adresse.trim() },
+    { prestataire_uuid: p.id, services: [...choix], quantites: Object.fromEntries([...choix].map((sid) => [sid, qte(sid)])), date_prevue: jour, heure_prevue: heure, adresse_intervention: adresse.trim() },
     { onSuccess: (r) => navigate(`/reservations/${r.id}`, { replace: true }) },
   )
 
@@ -85,13 +88,26 @@ export default function Reserver() {
           <section className="verre rs-etape">
             <h3><i>1</i>Services<small>{choisis.length ? `${choisis.length} sélectionné${choisis.length > 1 ? 's' : ''}` : 'Au moins un'}</small></h3>
             {services.length === 0 && <p className="rs-aide">Ce prestataire n'a aucun service actif pour le moment.</p>}
-            {services.map((s) => (
-              <button key={s.id} type="button" className={`rs-svc ${choix.has(s.id) ? 'on' : ''}`} onClick={() => basculer(s.id)} aria-pressed={choix.has(s.id)}>
-                <i className="rs-case" />
-                <span><b>{s.nom}</b><small>{[s.unite_tarif, duree(s.duree)].filter(Boolean).join(' · ')}</small></span>
-                <em>{fcfa(s.prix)}</em>
-              </button>
-            ))}
+            {services.map((s) => {
+              const on = choix.has(s.id), n = qte(s.id)
+              return (
+                <div key={s.id} className="rs-svc-bloc">
+                  <button type="button" className={`rs-svc ${on ? 'on avec-qte' : ''}`} onClick={() => basculer(s.id)} aria-pressed={on}>
+                    <i className="rs-case" />
+                    <span><b>{s.nom}</b><small>{[s.unite_tarif, duree(s.duree)].filter(Boolean).join(' · ')}</small></span>
+                    <em>{fcfa(s.prix * (on ? n : 1))}{on && n > 1 && <small>{n} × {fcfa(s.prix)}</small>}</em>
+                  </button>
+                  {on && (
+                    <div className="rs-qte" role="group" aria-label={`Quantité pour ${s.nom}`}>
+                      <small>Quantité</small>
+                      <button type="button" onClick={() => changerQte(s.id, -1)} disabled={n <= 1} aria-label="Diminuer">−</button>
+                      <b>{n}</b>
+                      <button type="button" className="plein" onClick={() => changerQte(s.id, 1)} disabled={n >= 10} aria-label="Augmenter">+</button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
             {erreurs.services && <p className="rs-champ-err">{erreurs.services}</p>}
           </section>
 
@@ -150,7 +166,12 @@ export default function Reserver() {
           </div>
           <div style={{ paddingTop: 12 }}>
             {choisis.length === 0 && <p className="rs-aide" style={{ marginTop: 0 }}>Aucun service choisi.</p>}
-            {choisis.map((s) => <div key={s.id} className="rs-ligne"><span>{s.nom}</span><b>{fcfa(s.prix)}</b></div>)}
+            {choisis.map((s) => (
+              <div key={s.id} className="rs-ligne">
+                <span>{s.nom}{qte(s.id) > 1 && <small>{qte(s.id)} × {fcfa(s.prix)}</small>}</span>
+                <b>{fcfa(s.prix * qte(s.id))}</b>
+              </div>
+            ))}
             {jour && heure && <div className="rs-ligne"><span>Date</span><b>{jourCourt(jour)} {numeroJour(jour)} {moisCourt(jour)} à {heure}</b></div>}
           </div>
           <div className="rs-total"><span>Total</span><b>{fcfa(total)}</b></div>

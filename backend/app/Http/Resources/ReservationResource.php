@@ -34,7 +34,9 @@ class ReservationResource extends JsonResource
             'services' => $this->whenLoaded('details', fn () => $this->details->map(fn ($d) => [
                 'id'   => $d->service_id,
                 'nom'  => $d->service?->nom,
-                'prix' => (float) $d->prix_service,
+                'prix'     => (float) $d->prix_service,
+                'quantite' => (int) ($d->quantite ?? 1),
+                'montant'  => $d->montant(),
             ])),
 
             'client' => $this->whenLoaded('client', fn () => [

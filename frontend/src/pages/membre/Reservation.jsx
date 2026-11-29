@@ -53,7 +53,12 @@ export default function Reservation() {
 
           <section className="verre rs-bloc" style={{ animationDelay: '.05s' }}>
             <h3>Détails</h3>
-            {r.services?.map((s) => <div key={s.id} className="rs-ligne"><span>{s.nom}</span><b>{fcfa(s.prix)}</b></div>)}
+            {r.services?.map((s) => (
+              <div key={s.id} className="rs-ligne">
+                <span>{s.nom}{s.quantite > 1 && <small>{s.quantite} × {fcfa(s.prix)}</small>}</span>
+                <b>{fcfa(s.montant ?? s.prix)}</b>
+              </div>
+            ))}
             <div className="rs-total"><span>Total</span><b style={{ fontSize: 22 }}>{fcfa(r.prix_final)}</b></div>
             <div className="rs-grille2">
               <div className="rs-info"><small>Date et heure</small><b>{dateLongue(r.date_prevue)} à {r.heure_prevue}</b></div>

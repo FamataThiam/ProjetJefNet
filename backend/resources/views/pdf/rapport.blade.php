@@ -164,9 +164,9 @@
         @foreach ($reservation->details as $i => $ligne)
             <tr>
                 <td class="centre">{{ $i + 1 }}</td>
-                <td>{{ $ligne->service->nom }}</td>
+                <td>{{ $ligne->service->nom }}@if (($ligne->quantite ?? 1) > 1) <strong>(x{{ $ligne->quantite }})</strong>@endif</td>
                 <td>{{ $ligne->service->unite_tarif }}</td>
-                <td class="droite">{{ $fcfa($ligne->prix_service) }}</td>
+                <td class="droite">{{ $fcfa($ligne->montant()) }}</td>
             </tr>
         @endforeach
         <tr>
