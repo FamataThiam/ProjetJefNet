@@ -288,10 +288,13 @@ class RapportService
 
     private function ecrirePdf(RapportPrestation $rapport, Reservation $reservation): void
     {
-        Storage::disk('local')->put(
-            $rapport->fichier_pdf ?: self::DOSSIER . "/{$reservation->uuid}/rapport.pdf",
-            $this->genererPdf($rapport, $reservation),
-        );
+        $chemin = $rapport->fichier_pdf ?: self::DOSSIER . "/{$reservation->uuid}/rapport.pdf";
+        Storage::disk('local')->put($chemin, $this->genererPdf($rapport, $reservation));
+
+        // rapports des données de démonstration : le chemin n'était pas encore enregistré
+        if ($rapport->fichier_pdf !== $chemin) {
+            $rapport->forceFill(['fichier_pdf' => $chemin])->save();
+        }
     }
 
     private function genererPdf(RapportPrestation $rapport, Reservation $reservation): string

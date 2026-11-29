@@ -239,6 +239,11 @@ class PaiementService
 
         $chemin = $facture->fichier_pdf ?: self::DOSSIER_FACTURES . "/{$facture->numero_facture}.pdf";
         Storage::disk('local')->put($chemin, $pdf->output());
+
+        // factures des données de démonstration : le chemin n'était pas encore enregistré
+        if ($facture->fichier_pdf !== $chemin) {
+            $facture->forceFill(['fichier_pdf' => $chemin])->save();
+        }
     }
 
     private function charger(Paiement $paiement, Reservation $reservation): Paiement
