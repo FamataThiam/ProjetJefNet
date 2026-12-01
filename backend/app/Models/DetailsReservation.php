@@ -13,6 +13,9 @@ class DetailsReservation extends Model
     use HasFactory;
     protected $table = 'details_reservation';
 
+    // une réservation contient au plus 10 fois le même service
+    public const QUANTITE_MAX = 10;
+
     protected $fillable = ['reservation_id', 'service_id', 'prix_service', 'quantite'];
 
     protected function casts(): array

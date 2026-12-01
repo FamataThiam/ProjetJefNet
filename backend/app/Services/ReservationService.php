@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\DetailsReservation;
+
 use App\Exceptions\ProfilProException;
 use App\Exceptions\ReservationException;
 use App\Models\Membre;
@@ -40,11 +42,11 @@ class ReservationService
         }
 
         $services = $profil->services()
-            ->whereIn('id', $donnees['services'])
+            ->whereIn('id', array_unique($donnees['services']))
             ->where('est_actif', true)
             ->get();
 
-        if ($services->count() !== count($donnees['services'])) {
+        if ($services->count() !== count(array_unique($donnees['services']))) {
             throw ValidationException::withMessages([
                 'services' => "Un ou plusieurs services n'appartiennent pas à ce prestataire ou ne sont plus proposés.",
             ]);
@@ -55,8 +57,18 @@ class ReservationService
             throw ReservationException::creneauIndisponible();
         }
 
-        // quantité de chaque service (1 si non précisée), ex. : coiffer deux enfants
-        $quantite = fn ($s) => (int) ($donnees['quantites'][$s->id] ?? 1);
+        // quantité de chaque service (1 si non précisée), ex. : coiffer deux enfants.
+        // Un service envoyé deux fois n'ouvre pas une deuxième ligne : sa quantité augmente de 1.
+        $occurrences = array_count_values($donnees['services']);
+        $quantite = fn ($s) => (int) ($donnees['quantites'][$s->id] ?? 1) + $occurrences[$s->id] - 1;
+
+        foreach ($services as $s) {
+            if ($quantite($s) > DetailsReservation::QUANTITE_MAX) {
+                throw ValidationException::withMessages([
+                    'quantites' => "La quantité de « {$s->nom} » ne peut pas dépasser " . DetailsReservation::QUANTITE_MAX . '.',
+                ]);
+            }
+        }
 
         $reservation = DB::transaction(function () use ($client, $profil, $services, $donnees, $quantite) {
             $reservation = $this->reservations->creerAvecDetails([
@@ -68,9 +80,8 @@ class ReservationService
                 'prix_final'              => $services->sum(fn ($s) => $s->prix * $quantite($s)),
                 'statut_id'               => CodeListe::id('StatutReservation', 'EN_ATTENTE'),
             ], $services->map(fn ($s) => [
-                'service_id'   => $s->id,
-                'prix_service' => $s->prix,
-                'quantite'     => $quantite($s),
+                'service'  => $s,
+                'quantite' => $quantite($s),
             ])->all());
 
             $this->notifications->notifier(

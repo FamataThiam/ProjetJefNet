@@ -18,7 +18,7 @@ class ReserverRequest extends FormRequest
             'prestataire_uuid'     => ['required_without:profil_id', 'uuid'],
             'profil_id'            => ['required_without:prestataire_uuid', 'integer'],
             'services'             => ['required', 'array', 'min:1', 'max:10'],
-            'services.*'           => ['integer', 'distinct'],
+            'services.*'           => ['integer'],
             'quantites'            => ['sometimes', 'array'],
             'quantites.*'          => ['integer', 'min:1', 'max:10'],
             'date_prevue'          => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
@@ -31,7 +31,6 @@ class ReserverRequest extends FormRequest
     {
         return [
             'services.required'          => 'Choisissez au moins un service.',
-            'services.*.distinct'        => 'Un même service ne peut pas être choisi deux fois : indique plutôt une quantité.',
             'quantites.*.min'            => 'La quantité doit être au moins 1.',
             'quantites.*.max'            => 'La quantité ne peut pas dépasser 10.',
             'date_prevue.after_or_equal' => "La date doit être aujourd'hui ou une date future.",

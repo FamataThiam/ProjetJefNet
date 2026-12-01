@@ -2,7 +2,7 @@
 # Étapes : base (PHP + extensions) -> deps (paquets Composer) -> test (tests) -> app (image finale)
 
 FROM php:8.4-fpm-alpine AS base
-RUN apk add --no-cache icu-libs libzip libpng libjpeg-turbo freetype libpq \
+RUN apk add --no-cache icu-libs icu-data-full libzip libpng libjpeg-turbo freetype libpq \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS icu-dev libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev postgresql-dev linux-headers \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql gd zip intl bcmath pcntl sockets opcache exif \

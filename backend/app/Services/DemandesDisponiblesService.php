@@ -79,7 +79,7 @@ class DemandesDisponiblesService
                 'statut_id'               => CodeListe::id('StatutReservation', 'CONFIRMEE'),
                 'date_confirmation'       => now(),
             ], [
-                ['service_id' => $service->id, 'prix_service' => $prix],
+                ['service' => $service, 'prix_service' => $prix],
             ]);
 
             $this->demandes->modifier($verrouillee, [

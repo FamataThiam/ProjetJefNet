@@ -84,6 +84,33 @@ class Reservation extends Model
         }
 
         
+        /**
+         * Ajoute un service à la réservation. Le couple (réservation, service) est unique :
+         * si le service est déjà présent, on augmente la quantité de sa ligne au lieu
+         * d'en créer une deuxième.
+         */
+        public function ajouterService(Service $service, int $quantite = 1, ?float $prix = null): DetailsReservation
+        {
+            $ligne = $this->details()->firstOrNew(['service_id' => $service->id]);
+
+            if ($ligne->exists) {
+                $ligne->quantite += $quantite;
+            } else {
+                $ligne->prix_service = $prix ?? $service->prix;   // prix négocié (demande) ou prix du service
+                $ligne->quantite     = $quantite;
+            }
+
+            if ($ligne->quantite > DetailsReservation::QUANTITE_MAX) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'quantites' => 'La quantité ne peut pas dépasser ' . DetailsReservation::QUANTITE_MAX . '.',
+                ]);
+            }
+
+            $ligne->save();
+
+            return $ligne;
+        }
+
         public function calculerPrixTotal(): float
         {
             return (float) $this->details()->sum(DB::raw('prix_service * quantite'));

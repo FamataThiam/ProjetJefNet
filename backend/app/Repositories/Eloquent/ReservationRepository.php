@@ -28,7 +28,11 @@ class ReservationRepository implements ReservationRepositoryInterface
     public function creerAvecDetails(array $donnees, array $details): Reservation
     {
         $reservation = Reservation::create($donnees);
-        $reservation->details()->createMany($details);
+
+        // un service déjà présent incrémente la quantité de sa ligne (pas de doublon)
+        foreach ($details as $ligne) {
+            $reservation->ajouterService($ligne['service'], $ligne['quantite'] ?? 1, $ligne['prix_service'] ?? null);
+        }
 
         return $reservation;
     }
