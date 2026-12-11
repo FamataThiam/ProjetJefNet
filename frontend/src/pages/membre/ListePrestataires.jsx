@@ -8,7 +8,7 @@ const VILLES = ['Dakar', 'Pikine', 'Guédiawaye', 'Rufisque', 'Thiès', 'Mbour',
   'Louga', 'Ziguinchor', 'Tambacounda', 'Kolda', 'Fatick', 'Kaffrine', 'Kédougou', 'Matam', 'Sédhiou']
 const TRIS = [['note', 'Les mieux notés'], ['avis', "Plus d'avis"], ['prix', 'Moins chers']]
 const virgule = (n) => Number(n).toFixed(1).replace('.', ',')
-const prix = (n) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g, ' ')} F`
+const prix = (n) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ')} F`
 
 function CartePresta({ p, rang, delai }) {
   const u = p.prestataire

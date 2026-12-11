@@ -1,8 +1,6 @@
-
-
 export const initiales = (prenom = '', nom = '') => `${prenom[0] ?? ''}${nom[0] ?? ''}`.toUpperCase()
 
-export const prix = (n) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g, ' ')} FCFA`
+export const prix = (n) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f|\u00a0/g, ' ')} FCFA`
 
 export const virgule = (n) => Number(n).toFixed(1).replace('.', ',')
 
